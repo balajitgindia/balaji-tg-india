@@ -146,7 +146,7 @@ h2{margin:0 0 6px;color:var(--gold);font-size:19px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var FIREBASE_CONFIG={apiKey:"AIzaSyDvCwYB5-aD4sx-O0ly0hKzhpbVg7tFGBw",authDomain:"balaji-tg-india.firebaseapp.com",projectId:"balaji-tg-india",storageBucket:"balaji-tg-india.firebasestorage.app",messagingSenderId:"226795774881",appId:"1:226795774881:web:774892478f9c7ac53161e0"};
-var ADMIN_EMAIL="surajbodana18@gmail.com";
+var ADMIN_EMAIL="balajitgindia2818@gmail.com";
 firebase.initializeApp(FIREBASE_CONFIG);
 var auth=firebase.auth(),fs=firebase.firestore();
 var ready=new Promise(function(res){auth.onAuthStateChanged(function(u){if(u)res(u);else auth.signInAnonymously().catch(function(){res(null)})})});

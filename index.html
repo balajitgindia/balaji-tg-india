@@ -96,7 +96,16 @@ h2{margin:0 0 6px;color:var(--gold);font-size:19px}
     <span class="badge w" data-k="pendB"></span>
     <div class="id" id="pid"></div>
     <p class="sub" data-k="pendP"></p>
-    <button class="btn hide" id="payBtn" onclick="payNow()" data-k="pay"></button>
+    <div id="payBox" class="hide" style="margin-top:14px;text-align:left">
+      <p class="sub" style="text-align:center"><span data-k="payTo"></span>: ₹<b id="payAmt"></b></p>
+      <a class="btn" id="upiBtn" style="display:block;text-decoration:none;text-align:center" data-k="pay"></a>
+      <div id="qr" style="background:#fff;padding:10px;border-radius:12px;width:fit-content;margin:14px auto"></div>
+      <p class="sub" style="text-align:center">UPI ID: <b id="upiId"></b> <a href="#" style="color:var(--gold)" onclick="copyUpi();return false" id="cpy" data-k="copy"></a></p>
+      <label data-k="utrL"></label><input id="utr" inputmode="numeric" maxlength="12" placeholder="123456789012">
+      <p class="err" id="utrErr"></p>
+      <button class="btn" onclick="saveUtr()" data-k="utrB"></button>
+      <p class="sub" id="utrOk" style="text-align:center;color:var(--ok)"></p>
+    </div>
   </div>
 
   <div id="formWrap">
@@ -142,6 +151,7 @@ h2{margin:0 0 6px;color:var(--gold);font-size:19px}
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -158,6 +168,7 @@ window.claude={use:async function(n){var u=await ready;
 function adminLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(){location.reload()}).catch(function(){})}
 </script>
 <div style="max-width:480px;margin:0 auto;padding:0 16px">
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:0 0 6px">© 2026 Balaji TG India</p>
 <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;margin:6px 0 14px">
 <a href="#" style="color:var(--gold)" onclick="showPol('ct');return false" data-k="ct"></a>
 <a href="#" style="color:var(--gold)" onclick="showPol('tm');return false" data-k="tm"></a>
@@ -177,13 +188,13 @@ var T={
   e1:"कृपया नाम लिखें",e2:"सही 10 अंकों का मोबाइल नंबर डालें",e3:"जन्म तिथि चुनें",e4:"पढ़ाई चुनें",e5:"इंस्टाग्राम आईडी डालें",e6:"कम से कम एक भाषा चुनें",e7:"अभी रजिस्ट्रेशन नहीं हो पा रहा, थोड़ी देर बाद कोशिश करें",e8:"ये आईडी नहीं मिली",
   pendB:"पेमेंट का इंतज़ार",pendP:"पेमेंट कन्फर्म होते ही आपका रजिस्ट्रेशन कार्ड यहीं आ जाएगा। अपनी आईडी संभालकर रखें।",
   chk:"पहले से रजिस्टर हैं? अपनी रजिस्ट्रेशन आईडी डालें",go:"देखें",adm:"एडमिन पैनल",admN:" रजिस्ट्रेशन",mark:"पेमेंट आ गया",unmark:"वापस लें",
-  card:"रजिस्ट्रेशन कार्ड",paidS:"पेमेंट पूरा",r:{id:"आईडी",m:"मोबाइल",i:"इंस्टाग्राम",f:"फीस",d:"तारीख",c:"कूपन"},st:{n:"नाम",m:"मोबाइल",d:"जन्म तिथि",e:"पढ़ाई",i:"इंस्टाग्राम",l:"भाषाएँ",f:"फीस"},shot:"कार्ड का स्क्रीनशॉट ले लें।",none:"अभी कोई रजिस्ट्रेशन नहीं",ct:"संपर्क",tm:"नियम और शर्तें",pv:"प्राइवेसी पॉलिसी",rf:"रिफंड पॉलिसी",pay:"अभी पेमेंट करें",ctB:"ईमेल: balajitgindia2818@gmail.com\nइंस्टाग्राम: @balajitgindia\nसेवा क्षेत्र: पूरा भारत\nहम ईमेल का जवाब जल्द से जल्द देते हैं।",tmB:"1. रजिस्ट्रेशन तभी पूरा माना जाएगा जब फीस जमा होकर कन्फर्म हो जाए।\n2. फीस ₹599 है (सही कूपन कोड से ₹499)।\n3. सही जानकारी दें। गलत जानकारी होने पर रजिस्ट्रेशन रद्द हो सकता है।\n4. फीस या शर्तें बदल सकती हैं। पेमेंट के समय दिखने वाली रकम ही लागू होगी।\n5. वेबसाइट का गलत इस्तेमाल मना है।\nकिसी भी सवाल के लिए ईमेल करें: balajitgindia2818@gmail.com",pvB:"हम वही जानकारी लेते हैं जो आप भरते हैं: नाम, मोबाइल नंबर, जन्म तिथि, पढ़ाई, इंस्टाग्राम आईडी और भाषाएँ। इसका इस्तेमाल सिर्फ आपका रजिस्ट्रेशन संभालने और आपसे संपर्क करने के लिए होता है। हम आपकी जानकारी बेचते नहीं हैं। पेमेंट हमारा पेमेंट पार्टनर संभालता है, कार्ड या बैंक की जानकारी हम सेव नहीं करते। रजिस्ट्रेशन की जानकारी सिर्फ एडमिन देख सकता है। अपनी जानकारी हटवाने के लिए हमें ईमेल करें: balajitgindia2818@gmail.com",rfB:"रिफंड चाहिए तो पेमेंट के 7 दिन के अंदर अपनी रजिस्ट्रेशन आईडी के साथ हमें ईमेल करें: balajitgindia2818@gmail.com\nरिफंड उसी तरीके से वापस भेजा जाएगा जिससे पेमेंट हुआ था। रिफंड आने में कितना समय लगेगा, यह पेमेंट प्रोवाइडर पर निर्भर करता है (आमतौर पर कुछ कामकाजी दिन)।",rv:"ग्राहकों के रिव्यू",rvEmpty:"अभी कोई रिव्यू नहीं",rvN:"रिव्यू देने वाले का नाम",rvS:"रेटिंग",rvT:"रिव्यू लिखें",add:"रिव्यू जोड़ें",upd:"अपडेट करें",edit:"एडिट",del:"हटाएं"},
+  card:"रजिस्ट्रेशन कार्ड",paidS:"पेमेंट पूरा",r:{id:"आईडी",m:"मोबाइल",i:"इंस्टाग्राम",f:"फीस",d:"तारीख",c:"कूपन"},st:{n:"नाम",m:"मोबाइल",d:"जन्म तिथि",e:"पढ़ाई",i:"इंस्टाग्राम",l:"भाषाएँ",f:"फीस"},shot:"कार्ड का स्क्रीनशॉट ले लें।",none:"अभी कोई रजिस्ट्रेशन नहीं",payTo:"UPI से पेमेंट करें",copy:"कॉपी करें",copied:"कॉपी हो गया",utrL:"पेमेंट के बाद UPI ट्रांजैक्शन आईडी (UTR, 12 अंक) डालें",utrB:"UTR जमा करें",utrE:"सही 12 अंकों की UTR डालें",utrDone:"UTR मिल गई। पेमेंट चेक होते ही कार्ड यहीं आ जाएगा।",ct:"संपर्क",tm:"नियम और शर्तें",pv:"प्राइवेसी पॉलिसी",rf:"रिफंड पॉलिसी",pay:"अभी पेमेंट करें",ctB:"ईमेल: balajitgindia2818@gmail.com\nइंस्टाग्राम: @balajitgindia\nसेवा क्षेत्र: पूरा भारत\nहम ईमेल का जवाब जल्द से जल्द देते हैं।",tmB:"1. रजिस्ट्रेशन तभी पूरा माना जाएगा जब फीस जमा होकर कन्फर्म हो जाए।\n2. फीस ₹599 है (सही कूपन कोड से ₹499)।\n3. सही जानकारी दें। गलत जानकारी होने पर रजिस्ट्रेशन रद्द हो सकता है।\n4. फीस या शर्तें बदल सकती हैं। पेमेंट के समय दिखने वाली रकम ही लागू होगी।\n5. वेबसाइट का गलत इस्तेमाल मना है।\nकिसी भी सवाल के लिए ईमेल करें: balajitgindia2818@gmail.com",pvB:"हम वही जानकारी लेते हैं जो आप भरते हैं: नाम, मोबाइल नंबर, जन्म तिथि, पढ़ाई, इंस्टाग्राम आईडी और भाषाएँ। इसका इस्तेमाल सिर्फ आपका रजिस्ट्रेशन संभालने और आपसे संपर्क करने के लिए होता है। हम आपकी जानकारी बेचते नहीं हैं। पेमेंट हमारा पेमेंट पार्टनर संभालता है, कार्ड या बैंक की जानकारी हम सेव नहीं करते। रजिस्ट्रेशन की जानकारी सिर्फ एडमिन देख सकता है। अपनी जानकारी हटवाने के लिए हमें ईमेल करें: balajitgindia2818@gmail.com",rfB:"रिफंड चाहिए तो पेमेंट के 7 दिन के अंदर अपनी रजिस्ट्रेशन आईडी के साथ हमें ईमेल करें: balajitgindia2818@gmail.com\nरिफंड उसी तरीके से वापस भेजा जाएगा जिससे पेमेंट हुआ था। रिफंड आने में कितना समय लगेगा, यह पेमेंट प्रोवाइडर पर निर्भर करता है (आमतौर पर कुछ कामकाजी दिन)।",rv:"ग्राहकों के रिव्यू",rvEmpty:"अभी कोई रिव्यू नहीं",rvN:"रिव्यू देने वाले का नाम",rvS:"रेटिंग",rvT:"रिव्यू लिखें",add:"रिव्यू जोड़ें",upd:"अपडेट करें",edit:"एडिट",del:"हटाएं"},
  en:{tag:"Registration is open",fee:"Registration Fee",name:"Full name",mob:"Mobile number",dob:"Date of birth",edu:"Education",insta:"Instagram ID",lang:"Languages you know",btn:"Register Now",cp:"Tap the coupon code",off:"₹100 OFF — only ₹499",saved:"Coupon applied! You save ₹100",sw:"हिंदी",
   eduO:["Select","10th","12th","Graduation","Post graduation","Other"],langO:["Hindi","English","Punjabi","Gujarati","Marathi","Other"],
   e1:"Please enter your name",e2:"Enter a valid 10-digit mobile number",e3:"Select date of birth",e4:"Select education",e5:"Enter your Instagram ID",e6:"Select at least one language",e7:"Registration is not working right now, try again later",e8:"ID not found",
   pendB:"Payment pending",pendP:"Your registration card will appear here as soon as payment is confirmed. Keep your ID safe.",
   chk:"Already registered? Enter your registration ID",go:"Check",adm:"Admin panel",admN:" registrations",mark:"Payment received",unmark:"Undo",
-  card:"REGISTRATION CARD",paidS:"PAID",r:{id:"ID",m:"Mobile",i:"Instagram",f:"Fee paid",d:"Date",c:"Coupon"},st:{n:"Name",m:"Mobile",d:"Date of birth",e:"Education",i:"Instagram",l:"Languages",f:"Fee"},shot:"Take a screenshot of the card.",none:"No registrations yet",ct:"Contact",tm:"Terms",pv:"Privacy",rf:"Refund",pay:"Pay Now",ctB:"Email: balajitgindia2818@gmail.com\nInstagram: @balajitgindia\nService area: All over India\nWe reply to emails as soon as we can.",tmB:"1. Registration is complete only after the fee is paid and confirmed.\n2. The fee is ₹599 (₹499 with a valid coupon code).\n3. Give correct details. Wrong details may lead to cancellation.\n4. The fee or terms may change. The amount shown at the time of payment applies.\n5. Misuse of the website is not allowed.\nFor any question, email: balajitgindia2818@gmail.com",pvB:"We collect only what you enter: name, mobile number, date of birth, education, Instagram ID and languages. We use it only to manage your registration and contact you. We do not sell your details. Payments are handled by our payment partner, and we do not store card or bank details. Only the admin can see registration details. To ask us to delete your data, email: balajitgindia2818@gmail.com",rfB:"To ask for a refund, email us within 7 days of payment with your registration ID: balajitgindia2818@gmail.com\nRefunds go back to the original payment method. How long it takes depends on the payment provider (usually a few working days).",rv:"Customer reviews",rvEmpty:"No reviews yet",rvN:"Reviewer name",rvS:"Rating",rvT:"Write review",add:"Add review",upd:"Update",edit:"Edit",del:"Delete"}
+  card:"REGISTRATION CARD",paidS:"PAID",r:{id:"ID",m:"Mobile",i:"Instagram",f:"Fee paid",d:"Date",c:"Coupon"},st:{n:"Name",m:"Mobile",d:"Date of birth",e:"Education",i:"Instagram",l:"Languages",f:"Fee"},shot:"Take a screenshot of the card.",none:"No registrations yet",payTo:"Pay by UPI",copy:"Copy",copied:"Copied",utrL:"After paying, enter the UPI transaction ID (UTR, 12 digits)",utrB:"Submit UTR",utrE:"Enter a valid 12-digit UTR",utrDone:"UTR received. Your card will appear here once we verify the payment.",ct:"Contact",tm:"Terms",pv:"Privacy",rf:"Refund",pay:"Pay Now",ctB:"Email: balajitgindia2818@gmail.com\nInstagram: @balajitgindia\nService area: All over India\nWe reply to emails as soon as we can.",tmB:"1. Registration is complete only after the fee is paid and confirmed.\n2. The fee is ₹599 (₹499 with a valid coupon code).\n3. Give correct details. Wrong details may lead to cancellation.\n4. The fee or terms may change. The amount shown at the time of payment applies.\n5. Misuse of the website is not allowed.\nFor any question, email: balajitgindia2818@gmail.com",pvB:"We collect only what you enter: name, mobile number, date of birth, education, Instagram ID and languages. We use it only to manage your registration and contact you. We do not sell your details. Payments are handled by our payment partner, and we do not store card or bank details. Only the admin can see registration details. To ask us to delete your data, email: balajitgindia2818@gmail.com",rfB:"To ask for a refund, email us within 7 days of payment with your registration ID: balajitgindia2818@gmail.com\nRefunds go back to the original payment method. How long it takes depends on the payment provider (usually a few working days).",rv:"Customer reviews",rvEmpty:"No reviews yet",rvN:"Reviewer name",rvS:"Rating",rvT:"Write review",add:"Add review",upd:"Update",edit:"Edit",del:"Delete"}
 };
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -230,7 +241,7 @@ var lastPaid=null;
 function watch(id){
   myId=id;if(unsubP)unsubP();
   $("formWrap").classList.add("hide");$("chk").classList.add("hide");
-  $("pid").textContent=show(id);var lk=PAY_LINKS[store("btgFee")];$("payBtn").classList.toggle("hide",!lk);$("pending").classList.remove("hide");$("paid").classList.add("hide");
+  $("pid").textContent=show(id);setupPay(id);$("pending").classList.remove("hide");$("paid").classList.add("hide");
   unsubP=db.doc("payments/"+id).onSnapshot(function(s){
     if(s.exists){lastPaid=s.data();lastPaid.id=id;$("pending").classList.add("hide");renderCard(lastPaid)}
     else{lastPaid=null;$("paid").classList.add("hide");$("pending").classList.remove("hide")}
@@ -259,6 +270,26 @@ async function checkId(){
 }
 
 function showPol(k,keep){var t=T[L];curPol=k;$("polT").textContent=t[k];$("polB").textContent=t[k+"B"];$("polBox").classList.remove("hide");if(!keep)$("polBox").scrollIntoView({behavior:"smooth"})}
+var UPI_ID="sanskar-b@ptaxis",UPI_NAME="Balaji TG India";
+function setupPay(id){
+  var f=store("btgFee");
+  if(f!=="599"&&f!=="499"){$("payBox").classList.add("hide");return}
+  $("payBox").classList.remove("hide");$("payAmt").textContent=f;$("upiId").textContent=UPI_ID;
+  var url="upi://pay?pa="+UPI_ID+"&pn="+encodeURIComponent(UPI_NAME)+"&am="+f+".00&cu=INR&tn="+encodeURIComponent("BTG-"+id);
+  $("upiBtn").href=url;
+  var q=$("qr");q.innerHTML="";q.style.display="";
+  try{new QRCode(q,{text:url,width:180,height:180})}catch(e){q.style.display="none"}
+  $("utrOk").textContent=store("btgUtr_"+id)?T[L].utrDone:"";
+}
+function copyUpi(){try{navigator.clipboard.writeText(UPI_ID);$("cpy").textContent=T[L].copied}catch(e){}}
+async function saveUtr(){
+  var v=$("utr").value.replace(/\D/g,"");
+  if(v.length!==12){$("utrErr").textContent=T[L].utrE;return}
+  $("utrErr").textContent="";
+  if(!db||!uid||!myId){$("utrErr").textContent=T[L].e7;return}
+  try{await db.doc("registrations/"+uid).set({utr:v,utrAt:Date.now()},{merge:true});store("btgUtr_"+myId,v);$("utrOk").textContent=T[L].utrDone}
+  catch(e){$("utrErr").textContent=T[L].e7}
+}
 function payNow(){var lk=PAY_LINKS[store("btgFee")];if(lk)window.open(lk,"_blank")}
 /* reviews */
 var rvs=[],editId=null;
@@ -310,7 +341,7 @@ function renderAdmin(){
     };
     top.appendChild(b);row.appendChild(top);
     var s=t.st;
-    row.appendChild(el("div","m",s.m+": "+d.mobile+" · "+s.d+": "+d.dob+" · "+s.e+": "+d.edu+" · "+s.i+": "+d.insta+" · "+s.l+": "+d.langs+" · "+s.f+": ₹"+d.fee+(d.coupon?" ("+d.coupon+")":"")));
+    row.appendChild(el("div","m",s.m+": "+d.mobile+" · "+s.d+": "+d.dob+" · "+s.e+": "+d.edu+" · "+s.i+": "+d.insta+" · "+s.l+": "+d.langs+" · "+s.f+": ₹"+d.fee+(d.coupon?" ("+d.coupon+")":"")+(d.utr?" · UTR: "+d.utr:"")));
     box.appendChild(row);
   });
 }
